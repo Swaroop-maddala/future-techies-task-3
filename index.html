@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediCare Pro — Hospital Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal:#0a9396; --teal-dark:#005f73; --teal-light:#94d2bd;
+  --coral:#ee9b00; --coral-dark:#ca6702; --red:#ae2012;
+  --bg:#f0f4f8; --white:#ffffff; --dark:#001219;
+  --gray:#6c757d; --light-gray:#e9ecef;
+  --success:#2a9d8f; --danger:#e63946;
+  --shadow:0 8px 32px rgba(0,18,25,0.12); --radius:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--dark);min-height:100vh;overflow-x:hidden;}
+
+.page{display:none;min-height:100vh;flex-direction:column;}
+.page.active{display:flex;}
+
+.navbar{background:var(--teal-dark);color:white;padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(0,0,0,0.2);}
+.logo{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;display:flex;align-items:center;gap:10px;}
+.logo span{color:var(--teal-light);}
+.nav-actions{display:flex;gap:10px;align-items:center;}
+.nav-user{font-size:0.85rem;opacity:0.8;}
+.btn-nav{background:rgba(255,255,255,0.15);border:none;color:white;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:0.85rem;font-family:'DM Sans',sans-serif;transition:background 0.2s;}
+.btn-nav:hover{background:rgba(255,255,255,0.25);}
+.mobile-menu-btn{display:none;background:rgba(255,255,255,0.15);border:none;color:white;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:1.2rem;}
+
+#page-home{background:linear-gradient(135deg,var(--teal-dark) 0%,#001219 60%,#005f73 100%);align-items:center;justify-content:center;padding:2rem;position:relative;overflow:hidden;}
+#page-home::before{content:'';position:absolute;width:600px;height:600px;background:radial-gradient(circle,rgba(10,147,150,0.2),transparent 70%);top:-100px;right:-100px;border-radius:50%;}
+#page-home::after{content:'';position:absolute;width:400px;height:400px;background:radial-gradient(circle,rgba(148,210,189,0.1),transparent 70%);bottom:-50px;left:-50px;border-radius:50%;}
+.home-header{text-align:center;margin-bottom:3rem;position:relative;z-index:1;}
+.cross-icon{font-size:3rem;background:linear-gradient(135deg,var(--teal-light),var(--coral));-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:block;margin-bottom:1rem;}
+.home-header h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.5rem);color:white;margin-bottom:0.5rem;}
+.home-header h1 span{color:var(--teal-light);}
+.home-header p{color:rgba(255,255,255,0.6);font-size:1rem;}
+.login-cards{display:flex;gap:1.5rem;position:relative;z-index:1;flex-wrap:wrap;justify-content:center;max-width:900px;width:100%;}
+.login-card{background:rgba(255,255,255,0.07);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.12);border-radius:24px;padding:2.5rem;width:260px;text-align:center;color:white;}
+.login-card:hover{transform:translateY(-8px);background:rgba(255,255,255,0.13);border-color:var(--teal-light);transition:all 0.3s;}
+.card-icon{font-size:3rem;margin-bottom:1rem;}
+.login-card h3{font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:0.5rem;}
+.login-card p{font-size:0.85rem;opacity:0.65;margin-bottom:1.5rem;}
+.btn-enter{background:var(--teal);border:none;color:white;padding:10px 24px;border-radius:10px;font-size:0.9rem;cursor:pointer;width:100%;font-family:'DM Sans',sans-serif;font-weight:500;transition:background 0.2s;}
+.btn-enter:hover{background:var(--teal-light);color:var(--dark);}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,18,25,0.75);backdrop-filter:blur(6px);z-index:1000;align-items:center;justify-content:center;padding:1rem;}
+.modal-overlay.open{display:flex;}
+.modal{background:white;border-radius:24px;padding:2.5rem;width:100%;max-width:440px;position:relative;animation:modalIn 0.3s ease;max-height:90vh;overflow-y:auto;}
+.modal-wide{max-width:520px;}
+@keyframes modalIn{from{opacity:0;transform:scale(0.9) translateY(20px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.modal-close{position:absolute;top:1.2rem;right:1.2rem;background:var(--light-gray);border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;}
+.modal h2{font-family:'Playfair Display',serif;font-size:1.6rem;margin-bottom:0.3rem;color:var(--teal-dark);}
+.modal p.sub{color:var(--gray);font-size:0.88rem;margin-bottom:1.8rem;}
+
+.tabs{display:flex;background:var(--light-gray);border-radius:10px;padding:4px;margin-bottom:1.5rem;}
+.tab-btn{flex:1;padding:8px;border:none;background:none;border-radius:7px;cursor:pointer;font-size:0.88rem;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+.tab-btn.active{background:white;color:var(--teal-dark);font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,0.1);}
+
+.form-group{margin-bottom:1.2rem;}
+.form-group label{display:block;font-size:0.85rem;font-weight:500;margin-bottom:6px;color:var(--teal-dark);}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 14px;border:1.5px solid var(--light-gray);border-radius:10px;font-size:0.9rem;font-family:'DM Sans',sans-serif;transition:border 0.2s;outline:none;background:#fafafa;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--teal);background:white;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.btn-primary{width:100%;padding:12px;background:linear-gradient(135deg,var(--teal-dark),var(--teal));color:white;border:none;border-radius:10px;font-size:1rem;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;transition:opacity 0.2s;}
+.btn-primary:hover{opacity:0.9;}
+.form-link{text-align:center;margin-top:1rem;font-size:0.85rem;color:var(--gray);}
+.form-link a{color:var(--teal);cursor:pointer;font-weight:500;}
+
+.confirm-body{text-align:center;}
+.confirm-icon{font-size:3rem;margin-bottom:1rem;}
+.confirm-body h3{font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:0.5rem;}
+.confirm-body p{color:var(--gray);font-size:0.9rem;margin-bottom:1.5rem;}
+.confirm-btns{display:flex;gap:1rem;}
+.btn-confirm{flex:1;padding:11px;border:none;border-radius:10px;font-size:0.9rem;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;transition:opacity 0.2s;}
+.btn-yes{background:var(--teal);color:white;}
+.btn-no{background:var(--light-gray);color:var(--dark);}
+.btn-confirm:hover{opacity:0.85;}
+
+.dashboard-body{display:flex;flex:1;min-height:calc(100vh - 64px);}
+.sidebar{width:240px;background:var(--teal-dark);padding:1.5rem 1rem;display:flex;flex-direction:column;gap:6px;flex-shrink:0;}
+.sidebar-label{color:rgba(255,255,255,0.4);font-size:0.72rem;text-transform:uppercase;letter-spacing:1.5px;padding:8px 12px 4px;}
+.sidebar-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;color:rgba(255,255,255,0.75);cursor:pointer;font-size:0.9rem;transition:all 0.2s;border:none;background:none;width:100%;text-align:left;font-family:'DM Sans',sans-serif;}
+.sidebar-item:hover,.sidebar-item.active{background:rgba(255,255,255,0.12);color:white;}
+.sidebar-item .icon{font-size:1.1rem;width:22px;flex-shrink:0;}
+.main-content{flex:1;padding:2rem;overflow-y:auto;background:var(--bg);}
+
+.section{display:none;}
+.section.active{display:block;}
+.section-title{font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--teal-dark);margin-bottom:0.3rem;}
+.section-sub{color:var(--gray);font-size:0.9rem;margin-bottom:2rem;}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:1.2rem;margin-bottom:2rem;}
+.stat-card{background:white;border-radius:var(--radius);padding:1.5rem;box-shadow:var(--shadow);border-left:4px solid var(--teal);transition:transform 0.2s;}
+.stat-card:hover{transform:translateY(-3px);}
+.stat-card.coral{border-left-color:var(--coral);}
+.stat-card.red{border-left-color:var(--red);}
+.stat-icon{font-size:1.5rem;margin-bottom:0.5rem;}
+.stat-val{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:700;color:var(--teal-dark);}
+.stat-card.coral .stat-val{color:var(--coral-dark);}
+.stat-card.red .stat-val{color:var(--red);}
+.stat-label{font-size:0.82rem;color:var(--gray);margin-top:4px;}
+
+.card{background:white;border-radius:var(--radius);padding:1.5rem;box-shadow:var(--shadow);margin-bottom:1.5rem;}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem;flex-wrap:wrap;gap:0.5rem;}
+.card-title{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--teal-dark);}
+.btn-sm{padding:7px 16px;border:none;border-radius:8px;font-size:0.82rem;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;transition:opacity 0.2s;}
+.btn-sm:hover{opacity:0.8;}
+.btn-teal{background:var(--teal);color:white;}
+.btn-danger{background:var(--danger);color:white;}
+.btn-light{background:var(--light-gray);color:var(--dark);}
+
+table{width:100%;border-collapse:collapse;font-size:0.88rem;}
+th{background:var(--bg);text-align:left;padding:10px 12px;font-weight:600;color:var(--teal-dark);border-bottom:2px solid var(--light-gray);}
+td{padding:10px 12px;border-bottom:1px solid var(--light-gray);vertical-align:middle;}
+tr:hover td{background:rgba(10,147,150,0.04);}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:0.78rem;font-weight:600;}
+.bg{background:#d1fae5;color:#065f46;}
+.by{background:#fef3c7;color:#92400e;}
+.br{background:#fee2e2;color:#991b1b;}
+.bb{background:#dbeafe;color:#1e40af;}
+.bgr{background:var(--light-gray);color:var(--gray);}
+
+.welcome-banner{background:linear-gradient(135deg,var(--teal-dark),var(--teal));border-radius:var(--radius);padding:1.8rem 2rem;color:white;margin-bottom:2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.welcome-banner h2{font-family:'Playfair Display',serif;font-size:1.5rem;}
+.welcome-banner p{font-size:0.88rem;opacity:0.8;margin-top:4px;}
+.welcome-icon{font-size:3rem;}
+
+.progress-bar{height:8px;background:var(--light-gray);border-radius:20px;overflow:hidden;margin-top:6px;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--teal-light));border-radius:20px;transition:width 0.6s ease;}
+
+.illness-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem;align-items:start;}
+.illness-card{background:white;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);}
+.illness-header{padding:1.2rem 1.5rem;background:linear-gradient(135deg,var(--teal-dark),var(--teal));color:white;cursor:pointer;display:flex;align-items:center;justify-content:space-between;}
+.illness-header h4{font-family:'Playfair Display',serif;font-size:1rem;}
+.illness-body{padding:1.5rem;display:none;}
+.illness-body.open{display:block;}
+.precaution-item{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;font-size:0.88rem;}
+.precaution-item::before{content:'checkmark';color:var(--success);font-weight:700;flex-shrink:0;margin-top:1px;font-style:normal;}
+.med-chip{display:inline-block;background:#e0f2fe;color:#0369a1;border-radius:20px;padding:3px 12px;font-size:0.8rem;margin:3px;font-weight:500;}
+.med-label{font-size:0.8rem;font-weight:600;color:var(--teal-dark);margin-bottom:6px;margin-top:12px;}
+
+.doctor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1.5rem;}
+.doctor-card{background:white;border-radius:var(--radius);padding:1.5rem;box-shadow:var(--shadow);transition:transform 0.2s;}
+.doctor-card:hover{transform:translateY(-4px);}
+.doctor-avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--teal-light),var(--teal));display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin-bottom:1rem;}
+.doctor-name{font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--teal-dark);}
+.doctor-spec{font-size:0.82rem;color:var(--coral-dark);font-weight:600;margin-bottom:0.8rem;}
+.doctor-stats{display:flex;gap:1rem;font-size:0.82rem;color:var(--gray);margin-bottom:0.8rem;flex-wrap:wrap;}
+.doctor-stats strong{color:var(--dark);}
+
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;margin-bottom:1.2rem;}
+.info-box{background:var(--bg);border-radius:10px;padding:10px 12px;border:1px solid var(--light-gray);}
+.info-box .lbl{font-size:0.72rem;color:var(--gray);margin-bottom:2px;}
+.info-box .val{font-size:0.88rem;font-weight:500;color:var(--dark);}
+.mini-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:0.5rem;text-align:center;}
+.mini-stat{background:white;border-radius:10px;padding:8px 4px;border:1px solid var(--light-gray);}
+.mini-stat .mv{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--teal-dark);font-weight:700;}
+.mini-stat .ml{font-size:0.72rem;color:var(--gray);}
+
+.search-bar{position:relative;}
+.search-bar::before{content:'🔍';position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:0.85rem;pointer-events:none;}
+.search-bar input{padding:8px 12px 8px 34px;width:220px;border:1.5px solid var(--light-gray);border-radius:10px;font-size:0.85rem;font-family:'DM Sans',sans-serif;outline:none;transition:border 0.2s;}
+.search-bar input:focus{border-color:var(--teal);}
+
+.toast-wrap{position:fixed;bottom:2rem;right:2rem;z-index:9999;display:flex;flex-direction:column;gap:10px;}
+.toast{background:var(--teal-dark);color:white;padding:12px 20px;border-radius:12px;font-size:0.9rem;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,0.2);animation:slideIn 0.3s ease,fadeOut 0.3s ease 2.7s forwards;max-width:320px;}
+.toast.ok{background:#064e3b;}
+.toast.err{background:#7f1d1d;}
+@keyframes slideIn{from{opacity:0;transform:translateX(40px);}to{opacity:1;transform:translateX(0);}}
+@keyframes fadeOut{from{opacity:1;}to{opacity:0;}}
+
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:98;}
+.sidebar-overlay.open{display:block;}
+
+@media(max-width:768px){
+  .sidebar{position:fixed;left:-240px;top:64px;height:calc(100vh - 64px);z-index:99;transition:left 0.3s;}
+  .sidebar.open{left:0;}
+  .mobile-menu-btn{display:flex!important;}
+  .main-content{padding:1.2rem;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .login-cards{flex-direction:column;align-items:center;}
+  .login-card{width:100%;max-width:320px;}
+  .form-row{grid-template-columns:1fr;}
+  .two-col{grid-template-columns:1fr!important;}
+  .info-grid{grid-template-columns:1fr;}
+  .mini-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:480px){.stats-grid{grid-template-columns:1fr;}}
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-thumb{background:var(--teal-light);border-radius:20px;}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="page-home" class="page active">
+  <div class="home-header">
+    <span class="cross-icon">✚</span>
+    <h1>Medicare<span>Pro</span></h1>
+    <p>Comprehensive Hospital Management System</p>
+  </div>
+  <div class="login-cards">
+    <div class="login-card">
+      <div class="card-icon">🧑‍⚕️</div>
+      <h3>Patient Portal</h3>
+      <p>Book appointments, view health records &amp; get wellness advice</p>
+      <button class="btn-enter" onclick="openModal('modal-patient')">Enter as Patient</button>
+    </div>
+    <div class="login-card">
+      <div class="card-icon">👨‍⚕️</div>
+      <h3>Doctor Portal</h3>
+      <p>Manage your schedule, patients &amp; medical records</p>
+      <button class="btn-enter" onclick="openModal('modal-doctor')">Enter as Doctor</button>
+    </div>
+    <div class="login-card">
+      <div class="card-icon">🏥</div>
+      <h3>Admin Panel</h3>
+      <p>Full hospital management, analytics &amp; staff control</p>
+      <button class="btn-enter" onclick="openModal('modal-admin')">Admin Login</button>
+    </div>
+  </div>
+</div>
+
+<!-- PATIENT DASHBOARD -->
+<div id="page-patient" class="page">
+  <nav class="navbar">
+    <div class="logo"><span>✚</span> MedicarePro</div>
+    <div class="nav-actions">
+      <span class="nav-user" id="p-nav-name">Welcome, Patient</span>
+      <button class="btn-nav" onclick="doLogout()">Logout</button>
+      <button class="mobile-menu-btn" onclick="toggleSidebar('patient-sidebar')">☰</button>
+    </div>
+  </nav>
+  <div class="dashboard-body">
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+    <aside class="sidebar" id="patient-sidebar">
+      <span class="sidebar-label">Navigation</span>
+      <button class="sidebar-item active" onclick="gotoSection('patient','p-home',this)"><span class="icon">🏠</span> Dashboard</button>
+      <button class="sidebar-item" onclick="gotoSection('patient','p-book',this)"><span class="icon">📅</span> Book Appointment</button>
+      <button class="sidebar-item" onclick="gotoSection('patient','p-myappts',this)"><span class="icon">📋</span> My Appointments</button>
+      <button class="sidebar-item" onclick="gotoSection('patient','p-health',this)"><span class="icon">💊</span> Health Precautions</button>
+      <button class="sidebar-item" onclick="gotoSection('patient','p-profile',this)"><span class="icon">👤</span> My Profile</button>
+    </aside>
+    <main class="main-content" id="patient-main">
+
+      <div class="section active" id="p-home">
+        <div class="welcome-banner">
+          <div><h2 id="p-welcome">Welcome back!</h2><p>Your health dashboard is up to date.</p></div>
+          <div class="welcome-icon">🌿</div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-val">2</div><div class="stat-label">Upcoming Appts</div></div>
+          <div class="stat-card coral"><div class="stat-icon">💊</div><div class="stat-val">3</div><div class="stat-label">Prescriptions</div></div>
+          <div class="stat-card"><div class="stat-icon">🩺</div><div class="stat-val">5</div><div class="stat-label">Past Visits</div></div>
+          <div class="stat-card red"><div class="stat-icon">🔔</div><div class="stat-val">1</div><div class="stat-label">Reminders</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Upcoming Appointments</span><button class="btn-sm btn-teal" onclick="gotoSection('patient','p-book',null)">+ Book New</button></div>
+          <table><thead><tr><th>Doctor</th><th>Specialty</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Dr. Priya Sharma</td><td>Cardiology</td><td>2026-03-05</td><td>10:00 AM</td><td><span class="badge bg">Confirmed</span></td></tr>
+            <tr><td>Dr. Ravi Mehta</td><td>General</td><td>2026-03-10</td><td>2:30 PM</td><td><span class="badge by">Pending</span></td></tr>
+          </tbody></table>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Health Tip of the Day</span></div>
+          <p style="color:var(--gray);font-size:0.9rem;">💧 <strong>Stay Hydrated!</strong> Drink at least 8 glasses of water daily. Proper hydration supports energy levels and kidney function.</p>
+          <div class="progress-bar"><div class="progress-fill" style="width:65%"></div></div>
+          <p style="font-size:0.78rem;color:var(--gray);margin-top:4px;">Health score: 65%</p>
+        </div>
+      </div>
+
+      <div class="section" id="p-book">
+        <h1 class="section-title">Book Appointment</h1>
+        <p class="section-sub">Schedule a visit with our specialist doctors</p>
+        <div class="card">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;" class="two-col">
+            <div class="form-group"><label>Full Name</label><input type="text" id="appt-name" placeholder="Your full name"></div>
+            <div class="form-group"><label>Phone Number</label><input type="tel" id="appt-phone" placeholder="+91 99999 00000"></div>
+            <div class="form-group"><label>Department</label>
+              <select id="appt-dept"><option value="">Select department</option><option>Cardiology</option><option>Neurology</option><option>Orthopedics</option><option>Pediatrics</option><option>Gynecology</option><option>General Medicine</option><option>Dermatology</option><option>ENT</option></select>
+            </div>
+            <div class="form-group"><label>Preferred Doctor</label>
+              <select id="appt-doctor"><option value="">Select doctor</option><option>Dr. Priya Sharma</option><option>Dr. Ravi Mehta</option><option>Dr. Anil Kumar</option><option>Dr. Sunita Reddy</option><option>Dr. Mohammed Farhan</option></select>
+            </div>
+            <div class="form-group"><label>Date</label><input type="date" id="appt-date"></div>
+            <div class="form-group"><label>Time Slot</label>
+              <select id="appt-time"><option>9:00 AM</option><option>10:00 AM</option><option>11:00 AM</option><option>2:00 PM</option><option>3:00 PM</option><option>4:00 PM</option></select>
+            </div>
+            <div class="form-group" style="grid-column:1/-1"><label>Reason / Symptoms</label><textarea id="appt-reason" rows="3" placeholder="Describe your symptoms..."></textarea></div>
+            <div style="grid-column:1/-1"><button class="btn-primary" onclick="bookAppointment()">Confirm Appointment</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="p-myappts">
+        <h1 class="section-title">My Appointments</h1>
+        <p class="section-sub">View all your past and upcoming appointments</p>
+        <div class="card">
+          <table><thead><tr><th>#</th><th>Doctor</th><th>Department</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td>001</td><td>Dr. Priya Sharma</td><td>Cardiology</td><td>2026-03-05</td><td>10:00 AM</td><td><span class="badge bg">Confirmed</span></td><td><button class="btn-sm btn-danger" onclick="cancelAppt()">Cancel</button></td></tr>
+            <tr><td>002</td><td>Dr. Ravi Mehta</td><td>General</td><td>2026-03-10</td><td>2:30 PM</td><td><span class="badge by">Pending</span></td><td><button class="btn-sm btn-danger" onclick="cancelAppt()">Cancel</button></td></tr>
+            <tr><td>003</td><td>Dr. Anil Kumar</td><td>Neurology</td><td>2026-02-15</td><td>11:00 AM</td><td><span class="badge bgr">Completed</span></td><td>—</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <div class="section" id="p-health">
+        <h1 class="section-title">Health Precautions</h1>
+        <p class="section-sub">Click on a condition to view precautions and medicines</p>
+        <div class="illness-grid" id="illness-grid"></div>
+      </div>
+
+      <div class="section" id="p-profile">
+        <h1 class="section-title">My Profile</h1>
+        <p class="section-sub">Manage your personal and medical information</p>
+        <div class="card">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;" class="two-col">
+            <div class="form-group"><label>Full Name</label><input type="text" value="John Doe"></div>
+            <div class="form-group"><label>Date of Birth</label><input type="date" value="1990-05-15"></div>
+            <div class="form-group"><label>Blood Group</label><select><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select></div>
+            <div class="form-group"><label>Contact</label><input type="tel" value="+91 99999 12345"></div>
+            <div class="form-group"><label>Email</label><input type="email" value="john@example.com"></div>
+            <div class="form-group"><label>Emergency Contact</label><input type="tel" value="+91 99999 67890"></div>
+            <div class="form-group" style="grid-column:1/-1"><label>Known Allergies</label><textarea rows="2">None</textarea></div>
+            <div style="grid-column:1/-1"><button class="btn-primary" onclick="showConfirm('Save Profile?','Your health profile will be updated.','save-profile')">Save Profile</button></div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- DOCTOR DASHBOARD -->
+<div id="page-doctor" class="page">
+  <nav class="navbar">
+    <div class="logo"><span>✚</span> MedicarePro</div>
+    <div class="nav-actions">
+      <span class="nav-user" id="d-nav-name">Dr. Welcome</span>
+      <button class="btn-nav" onclick="doLogout()">Logout</button>
+      <button class="mobile-menu-btn" onclick="toggleSidebar('doctor-sidebar')">☰</button>
+    </div>
+  </nav>
+  <div class="dashboard-body">
+    <aside class="sidebar" id="doctor-sidebar">
+      <span class="sidebar-label">Navigation</span>
+      <button class="sidebar-item active" onclick="gotoSection('doctor','d-home',this)"><span class="icon">🏠</span> Dashboard</button>
+      <button class="sidebar-item" onclick="gotoSection('doctor','d-patients',this)"><span class="icon">👥</span> My Patients</button>
+      <button class="sidebar-item" onclick="gotoSection('doctor','d-schedule',this)"><span class="icon">📅</span> Schedule</button>
+      <button class="sidebar-item" onclick="gotoSection('doctor','d-track',this)"><span class="icon">📊</span> Track Record</button>
+      <button class="sidebar-item" onclick="gotoSection('doctor','d-profile',this)"><span class="icon">👤</span> My Profile</button>
+    </aside>
+    <main class="main-content" id="doctor-main">
+
+      <div class="section active" id="d-home">
+        <div class="welcome-banner">
+          <div><h2 id="d-welcome">Good Morning, Doctor!</h2><p>You have 4 patients scheduled today.</p></div>
+          <div class="welcome-icon">🩺</div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-val">4</div><div class="stat-label">Today's Patients</div></div>
+          <div class="stat-card coral"><div class="stat-icon">🏥</div><div class="stat-val">128</div><div class="stat-label">Total Surgeries</div></div>
+          <div class="stat-card"><div class="stat-icon">⭐</div><div class="stat-val">4.9</div><div class="stat-label">Patient Rating</div></div>
+          <div class="stat-card red"><div class="stat-icon">📋</div><div class="stat-val">12</div><div class="stat-label">Pending Reports</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Today's Schedule</span></div>
+          <table><thead><tr><th>Time</th><th>Patient</th><th>Condition</th><th>Type</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>9:00 AM</td><td>Ravi Kumar</td><td>Chest Pain</td><td>Consultation</td><td><span class="badge bg">Done</span></td></tr>
+            <tr><td>10:30 AM</td><td>Meena Reddy</td><td>Follow-up</td><td>Routine</td><td><span class="badge bb">In Progress</span></td></tr>
+            <tr><td>2:00 PM</td><td>Arjun Patel</td><td>Hypertension</td><td>Consultation</td><td><span class="badge by">Waiting</span></td></tr>
+            <tr><td>4:00 PM</td><td>Lakshmi Devi</td><td>Diabetes</td><td>Review</td><td><span class="badge by">Waiting</span></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <div class="section" id="d-patients">
+        <h1 class="section-title">My Patients</h1>
+        <p class="section-sub">All assigned patients and their details</p>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Patient List</span><div class="search-bar"><input type="text" placeholder="Search patients..."></div></div>
+          <table><thead><tr><th>Patient ID</th><th>Name</th><th>Age</th><th>Blood</th><th>Condition</th><th>Last Visit</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td>#P001</td><td>Ravi Kumar</td><td>45</td><td>B+</td><td>Hypertension</td><td>2026-02-28</td><td><button class="btn-sm btn-teal" onclick="openPatientDetail(0)">View</button></td></tr>
+            <tr><td>#P002</td><td>Meena Reddy</td><td>38</td><td>O+</td><td>Diabetes Type 2</td><td>2026-03-01</td><td><button class="btn-sm btn-teal" onclick="openPatientDetail(1)">View</button></td></tr>
+            <tr><td>#P003</td><td>Arjun Patel</td><td>52</td><td>A-</td><td>Cardiac Arrhythmia</td><td>2026-02-20</td><td><button class="btn-sm btn-teal" onclick="openPatientDetail(2)">View</button></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <div class="section" id="d-schedule">
+        <h1 class="section-title">My Schedule</h1>
+        <p class="section-sub">Upcoming appointments and procedures</p>
+        <div class="card">
+          <table><thead><tr><th>Date</th><th>Time</th><th>Patient</th><th>Type</th><th>Room</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Mar 5</td><td>10:00 AM</td><td>John Doe</td><td>Consultation</td><td>Room 3A</td><td><span class="badge by">Upcoming</span></td></tr>
+            <tr><td>Mar 7</td><td>2:00 PM</td><td>Sunita Rao</td><td>Surgery</td><td>OT-2</td><td><span class="badge bb">Scheduled</span></td></tr>
+            <tr><td>Mar 10</td><td>11:30 AM</td><td>Farhan Ali</td><td>Follow-up</td><td>Room 1B</td><td><span class="badge by">Upcoming</span></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <div class="section" id="d-track">
+        <h1 class="section-title">Track Record</h1>
+        <p class="section-sub">Professional achievements and performance</p>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-icon">🏥</div><div class="stat-val">128</div><div class="stat-label">Total Surgeries</div></div>
+          <div class="stat-card coral"><div class="stat-icon">✅</div><div class="stat-val">126</div><div class="stat-label">Successful</div></div>
+          <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-val">1,247</div><div class="stat-label">Patients Treated</div></div>
+          <div class="stat-card red"><div class="stat-icon">📅</div><div class="stat-val">12</div><div class="stat-label">Years Experience</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Surgery History</span></div>
+          <table><thead><tr><th>Surgery</th><th>Patient</th><th>Date</th><th>Duration</th><th>Outcome</th></tr></thead>
+          <tbody>
+            <tr><td>Coronary Bypass</td><td>R. Kumar</td><td>2026-02-10</td><td>4h 30m</td><td><span class="badge bg">Successful</span></td></tr>
+            <tr><td>Valve Replacement</td><td>S. Patel</td><td>2026-01-22</td><td>3h 15m</td><td><span class="badge bg">Successful</span></td></tr>
+            <tr><td>Angioplasty</td><td>M. Rao</td><td>2025-12-05</td><td>1h 45m</td><td><span class="badge bg">Successful</span></td></tr>
+            <tr><td>Pacemaker Implant</td><td>A. Mehta</td><td>2025-11-18</td><td>2h 00m</td><td><span class="badge bg">Successful</span></td></tr>
+          </tbody></table>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Certifications &amp; Awards</span></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <span class="badge bb">MBBS — AIIMS Delhi</span>
+            <span class="badge bg">MD — Cardiology</span>
+            <span class="badge bb">Fellowship — Mayo Clinic</span>
+            <span class="badge by">Best Doctor Award 2024</span>
+            <span class="badge bg">500+ Successful Surgeries</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="d-profile">
+        <h1 class="section-title">My Profile</h1>
+        <p class="section-sub">Your professional information and credentials</p>
+        <div class="card">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;" class="two-col">
+            <div class="form-group"><label>Full Name</label><input type="text" value="Dr. Priya Sharma"></div>
+            <div class="form-group"><label>Specialization</label><input type="text" value="Cardiology"></div>
+            <div class="form-group"><label>License Number</label><input type="text" value="MCI-2014-089234"></div>
+            <div class="form-group"><label>Years of Experience</label><input type="number" value="12"></div>
+            <div class="form-group"><label>Contact</label><input type="tel" value="+91 98765 43210"></div>
+            <div class="form-group"><label>Email</label><input type="email" value="priya.sharma@medicare.com"></div>
+            <div style="grid-column:1/-1"><button class="btn-primary" onclick="showConfirm('Update Profile?','Your doctor profile will be saved.','save-profile')">Save Changes</button></div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="page-admin" class="page">
+  <nav class="navbar">
+    <div class="logo"><span>✚</span> MedicarePro Admin</div>
+    <div class="nav-actions">
+      <span class="nav-user">Administrator</span>
+      <button class="btn-nav" onclick="doLogout()">Logout</button>
+      <button class="mobile-menu-btn" onclick="toggleSidebar('admin-sidebar')">☰</button>
+    </div>
+  </nav>
+  <div class="dashboard-body">
+    <aside class="sidebar" id="admin-sidebar">
+      <span class="sidebar-label">Management</span>
+      <button class="sidebar-item active" onclick="gotoSection('admin','a-overview',this)"><span class="icon">📊</span> Overview</button>
+      <button class="sidebar-item" onclick="gotoSection('admin','a-patients',this)"><span class="icon">👥</span> All Patients</button>
+      <button class="sidebar-item" onclick="gotoSection('admin','a-doctors',this);renderDoctorCards()"><span class="icon">👨‍⚕️</span> All Doctors</button>
+      <button class="sidebar-item" onclick="gotoSection('admin','a-appointments',this)"><span class="icon">📅</span> Appointments</button>
+      <button class="sidebar-item" onclick="gotoSection('admin','a-adddoc',this)"><span class="icon">➕</span> Add Doctor</button>
+      <button class="sidebar-item" onclick="gotoSection('admin','a-inventory',this)"><span class="icon">💊</span> Inventory</button>
+      <button class="sidebar-item" onclick="gotoSection('admin','a-billing',this)"><span class="icon">💰</span> Billing</button>
+      <button class="sidebar-item" onclick="gotoSection('admin','a-reports',this)"><span class="icon">📈</span> Reports</button>
+    </aside>
+    <main class="main-content" id="admin-main">
+
+      <div class="section active" id="a-overview">
+        <div class="welcome-banner"><div><h2>Hospital Overview</h2><p>MedicarePro — March 2026</p></div><div class="welcome-icon">🏥</div></div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-val">1,247</div><div class="stat-label">Total Patients</div></div>
+          <div class="stat-card coral"><div class="stat-icon">👨‍⚕️</div><div class="stat-val">42</div><div class="stat-label">Active Doctors</div></div>
+          <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-val">89</div><div class="stat-label">Today's Appts</div></div>
+          <div class="stat-card red"><div class="stat-icon">🏥</div><div class="stat-val">312</div><div class="stat-label">Beds Occupied</div></div>
+          <div class="stat-card coral"><div class="stat-icon">🆕</div><div class="stat-val">23</div><div class="stat-label">New Signups Today</div></div>
+          <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-val">₹4.2L</div><div class="stat-label">Today's Revenue</div></div>
+          <div class="stat-card"><div class="stat-icon">🧪</div><div class="stat-val">156</div><div class="stat-label">Lab Tests</div></div>
+          <div class="stat-card red"><div class="stat-icon">🚑</div><div class="stat-val">7</div><div class="stat-label">Emergency Cases</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;" class="two-col">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Recent Signups</span></div>
+            <table><thead><tr><th>Name</th><th>Date</th><th>Contact</th></tr></thead>
+            <tbody><tr><td>Aarav Singh</td><td>Mar 1</td><td>+91 98765 00001</td></tr><tr><td>Divya Nair</td><td>Mar 1</td><td>+91 98765 00002</td></tr><tr><td>Kiran Rao</td><td>Feb 28</td><td>+91 98765 00003</td></tr></tbody></table>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Department Occupancy</span></div>
+            <div id="dept-bars"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="a-patients">
+        <h1 class="section-title">All Patients</h1>
+        <p class="section-sub">Manage all registered patients</p>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Patient Registry</span><div class="search-bar"><input type="text" placeholder="Search..."></div></div>
+          <table><thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Blood</th><th>Doctor</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td>#P001</td><td>John Doe</td><td>34</td><td>O+</td><td>Dr. Sharma</td><td><span class="badge bg">Active</span></td><td><button class="btn-sm btn-teal" onclick="openPatientDetail(0)">View</button> <button class="btn-sm btn-danger" onclick="cancelAppt()">Delete</button></td></tr>
+            <tr><td>#P002</td><td>Meena Reddy</td><td>45</td><td>B+</td><td>Dr. Mehta</td><td><span class="badge bg">Active</span></td><td><button class="btn-sm btn-teal" onclick="openPatientDetail(1)">View</button> <button class="btn-sm btn-danger" onclick="cancelAppt()">Delete</button></td></tr>
+            <tr><td>#P003</td><td>Ravi Kumar</td><td>52</td><td>A-</td><td>Dr. Kumar</td><td><span class="badge by">Admitted</span></td><td><button class="btn-sm btn-teal" onclick="openPatientDetail(2)">View</button> <button class="btn-sm btn-danger" onclick="cancelAppt()">Delete</button></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <div class="section" id="a-doctors">
+        <h1 class="section-title">All Doctors</h1>
+        <p class="section-sub">Hospital medical staff</p>
+        <div class="doctor-grid" id="doctor-cards-grid"></div>
+      </div>
+
+      <div class="section" id="a-appointments">
+        <h1 class="section-title">All Appointments</h1>
+        <p class="section-sub">Manage all hospital appointments</p>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Appointment List</span><div class="search-bar"><input type="text" placeholder="Search..."></div></div>
+          <table><thead><tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td>#A001</td><td>John Doe</td><td>Dr. Sharma</td><td>Mar 5</td><td>10:00 AM</td><td><span class="badge bg">Confirmed</span></td><td><button class="btn-sm btn-light">Reschedule</button></td></tr>
+            <tr><td>#A002</td><td>Meena Reddy</td><td>Dr. Mehta</td><td>Mar 10</td><td>2:30 PM</td><td><span class="badge by">Pending</span></td><td><button class="btn-sm btn-teal">Approve</button></td></tr>
+            <tr><td>#A003</td><td>Ravi Kumar</td><td>Dr. Kumar</td><td>Mar 3</td><td>9:00 AM</td><td><span class="badge bgr">Completed</span></td><td>—</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <div class="section" id="a-adddoc">
+        <h1 class="section-title">Add New Doctor</h1>
+        <p class="section-sub">Register a new doctor to the system</p>
+        <div class="card">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;" class="two-col">
+            <div class="form-group"><label>Full Name</label><input type="text" id="nd-name" placeholder="Dr. Full Name"></div>
+            <div class="form-group"><label>Specialization</label><select id="nd-spec"><option value="">Select</option><option>Cardiology</option><option>Neurology</option><option>Orthopedics</option><option>Pediatrics</option><option>General Medicine</option><option>Dermatology</option><option>ENT</option><option>Gynecology</option></select></div>
+            <div class="form-group"><label>License Number</label><input type="text" id="nd-lic" placeholder="MCI-XXXX-XXXXXX"></div>
+            <div class="form-group"><label>Years of Experience</label><input type="number" id="nd-exp" placeholder="5"></div>
+            <div class="form-group"><label>Total Surgeries</label><input type="number" id="nd-surg" placeholder="0"></div>
+            <div class="form-group"><label>Successful Surgeries</label><input type="number" id="nd-ok" placeholder="0"></div>
+            <div class="form-group"><label>Qualification</label><input type="text" placeholder="MBBS, MD"></div>
+            <div class="form-group"><label>Contact</label><input type="tel" placeholder="+91 99999 00000"></div>
+            <div class="form-group"><label>Email</label><input type="email" placeholder="doctor@medicare.com"></div>
+            <div class="form-group"><label>Joining Date</label><input type="date"></div>
+            <div class="form-group"><label>Status</label><select><option>Active</option><option>On Leave</option><option>Inactive</option></select></div>
+            <div class="form-group"><label>Shift</label><select><option>Morning (8AM-2PM)</option><option>Afternoon (2PM-8PM)</option><option>Night (8PM-8AM)</option></select></div>
+            <div style="grid-column:1/-1"><button class="btn-primary" onclick="addDoctor()">Register Doctor</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="a-inventory">
+        <h1 class="section-title">Medicine Inventory</h1>
+        <p class="section-sub">Track pharmacy and medical supplies</p>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Stock Overview</span><button class="btn-sm btn-teal">+ Add Stock</button></div>
+          <table><thead><tr><th>Medicine</th><th>Category</th><th>Stock</th><th>Unit</th><th>Expiry</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Paracetamol 500mg</td><td>Analgesic</td><td>5,000</td><td>Tabs</td><td>Dec 2026</td><td><span class="badge bg">In Stock</span></td></tr>
+            <tr><td>Azithromycin 500mg</td><td>Antibiotic</td><td>800</td><td>Caps</td><td>Jun 2026</td><td><span class="badge bg">In Stock</span></td></tr>
+            <tr><td>Cetrizine 10mg</td><td>Antihistamine</td><td>120</td><td>Tabs</td><td>Mar 2026</td><td><span class="badge by">Low Stock</span></td></tr>
+            <tr><td>Insulin (Regular)</td><td>Endocrine</td><td>45</td><td>Vials</td><td>Aug 2026</td><td><span class="badge br">Critical</span></td></tr>
+            <tr><td>Ibuprofen 400mg</td><td>NSAID</td><td>3,200</td><td>Tabs</td><td>Jan 2027</td><td><span class="badge bg">In Stock</span></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <div class="section" id="a-billing">
+        <h1 class="section-title">Billing &amp; Payments</h1>
+        <p class="section-sub">Manage patient bills and transactions</p>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-val">₹42L</div><div class="stat-label">Monthly Revenue</div></div>
+          <div class="stat-card coral"><div class="stat-icon">✅</div><div class="stat-val">₹38L</div><div class="stat-label">Collected</div></div>
+          <div class="stat-card red"><div class="stat-icon">⏳</div><div class="stat-val">₹4L</div><div class="stat-label">Pending</div></div>
+        </div>
+        <div class="card">
+          <table><thead><tr><th>Bill ID</th><th>Patient</th><th>Service</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>#B001</td><td>John Doe</td><td>Consultation</td><td>₹500</td><td>Mar 1</td><td><span class="badge bg">Paid</span></td></tr>
+            <tr><td>#B002</td><td>Meena Reddy</td><td>Surgery</td><td>₹45,000</td><td>Feb 28</td><td><span class="badge by">Partial</span></td></tr>
+            <tr><td>#B003</td><td>Ravi Kumar</td><td>Lab Tests</td><td>₹1,200</td><td>Feb 27</td><td><span class="badge br">Pending</span></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <div class="section" id="a-reports">
+        <h1 class="section-title">Analytics &amp; Reports</h1>
+        <p class="section-sub">Hospital performance overview</p>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-icon">📈</div><div class="stat-val">+12%</div><div class="stat-label">Patient Growth</div></div>
+          <div class="stat-card coral"><div class="stat-icon">🏥</div><div class="stat-val">94%</div><div class="stat-label">Bed Occupancy</div></div>
+          <div class="stat-card"><div class="stat-icon">⭐</div><div class="stat-val">4.7</div><div class="stat-label">Avg. Rating</div></div>
+          <div class="stat-card red"><div class="stat-icon">⏱️</div><div class="stat-val">18min</div><div class="stat-label">Avg. Wait Time</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Monthly Admissions</span></div>
+          <div id="report-bars"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-patient">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-patient')">✕</button>
+    <h2>Patient Portal</h2><p class="sub">Sign in or create your account</p>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab(this,'pt-login','pt-reg')">Login</button>
+      <button class="tab-btn" onclick="switchTab(this,'pt-reg','pt-login')">Register</button>
+    </div>
+    <div id="pt-login">
+      <div class="form-group"><label>Email / Phone</label><input type="text" id="pl-email" placeholder="your@email.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="pl-pass" placeholder="••••••••"></div>
+      <button class="btn-primary" onclick="loginPatient()">Login to Portal</button>
+      <p class="form-link">Forgot password? <a>Reset here</a></p>
+    </div>
+    <div id="pt-reg" style="display:none">
+      <div class="form-row">
+        <div class="form-group"><label>First Name</label><input type="text" id="pr-fname" placeholder="First"></div>
+        <div class="form-group"><label>Last Name</label><input type="text" placeholder="Last"></div>
+      </div>
+      <div class="form-group"><label>Email</label><input type="email" id="pr-email" placeholder="your@email.com"></div>
+      <div class="form-group"><label>Phone</label><input type="tel" placeholder="+91 99999 00000"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Date of Birth</label><input type="date"></div>
+        <div class="form-group"><label>Blood Group</label><select><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select></div>
+      </div>
+      <div class="form-group"><label>Password</label><input type="password" placeholder="••••••••"></div>
+      <button class="btn-primary" onclick="registerPatient()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-doctor">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-doctor')">✕</button>
+    <h2>Doctor Portal</h2><p class="sub">Sign in or register as a doctor</p>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab(this,'dt-login','dt-reg')">Login</button>
+      <button class="tab-btn" onclick="switchTab(this,'dt-reg','dt-login')">Sign Up</button>
+    </div>
+    <div id="dt-login">
+      <div class="form-group"><label>Doctor ID / Email</label><input type="text" id="dl-email" placeholder="doctor@hospital.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" placeholder="••••••••"></div>
+      <button class="btn-primary" onclick="loginDoctor()">Login</button>
+    </div>
+    <div id="dt-reg" style="display:none">
+      <div class="form-row">
+        <div class="form-group"><label>Full Name</label><input type="text" id="dr-name" placeholder="Dr. Full Name"></div>
+        <div class="form-group"><label>Specialization</label><select id="dr-spec"><option>Cardiology</option><option>Neurology</option><option>Orthopedics</option><option>General Medicine</option><option>Pediatrics</option></select></div>
+      </div>
+      <div class="form-group"><label>License Number</label><input type="text" id="dr-lic" placeholder="MCI-XXXX-XXXXXX"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Experience (yrs)</label><input type="number" placeholder="5"></div>
+        <div class="form-group"><label>Surgeries Done</label><input type="number" placeholder="0"></div>
+      </div>
+      <div class="form-group"><label>Email</label><input type="email" placeholder="doctor@email.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" placeholder="••••••••"></div>
+      <button class="btn-primary" onclick="registerDoctor()">Register as Doctor</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-admin">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-admin')">✕</button>
+    <h2>Admin Panel</h2><p class="sub">Hospital Administrator access only</p>
+    <div class="form-group"><label>Username</label><input type="text" id="al-user" value="admin"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="al-pass" value="admin123"></div>
+    <p style="font-size:0.8rem;color:var(--gray);margin-bottom:1rem;">Demo credentials: admin / admin123</p>
+    <button class="btn-primary" onclick="loginAdmin()">Access Admin Panel</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal" style="max-width:360px;">
+    <div class="confirm-body">
+      <div class="confirm-icon">❓</div>
+      <h3 id="confirm-title">Are you sure?</h3>
+      <p id="confirm-msg">This action cannot be undone.</p>
+      <div class="confirm-btns">
+        <button class="btn-confirm btn-no" onclick="closeModal('modal-confirm')">Cancel</button>
+        <button class="btn-confirm btn-yes" onclick="doConfirm()">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-doc-profile">
+  <div class="modal modal-wide">
+    <button class="modal-close" onclick="closeModal('modal-doc-profile')">✕</button>
+    <div id="doc-profile-body"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-pat-detail">
+  <div class="modal modal-wide">
+    <button class="modal-close" onclick="closeModal('modal-pat-detail')">✕</button>
+    <div id="pat-detail-body"></div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+var pendingAction = '';
+
+var doctorsData = [
+  {name:'Dr. Priya Sharma',spec:'Cardiology',exp:12,surgeries:128,success:126,rating:4.9,patients:1247,dob:'12 Mar 1982',gender:'Female',blood:'B+',phone:'+91 98765 43210',email:'priya.sharma@medicare.com',license:'MCI-2014-089234',hospital:'Apollo Hospital, Hyderabad',edu:'MBBS – AIIMS Delhi | MD Cardiology – PGI Chandigarh',joined:'Jan 2015',shift:'Morning (8AM–2PM)',awards:['Best Cardiologist 2024','Patient Choice Award 2023'],surgTypes:['Coronary Bypass','Valve Replacement','Angioplasty','Pacemaker Implant']},
+  {name:'Dr. Ravi Mehta',spec:'Neurology',exp:9,surgeries:87,success:85,rating:4.7,patients:893,dob:'5 Jul 1985',gender:'Male',blood:'O+',phone:'+91 97654 32109',email:'ravi.mehta@medicare.com',license:'MCI-2016-045678',hospital:'KIMS Hospital, Secunderabad',edu:'MBBS – Osmania Medical College | DM Neurology – NIMHANS',joined:'Mar 2017',shift:'Afternoon (2PM–8PM)',awards:['Neurology Excellence 2023','Research Grant Recipient'],surgTypes:['Brain Tumor Resection','Spinal Decompression','DBS Surgery']},
+  {name:'Dr. Anil Kumar',spec:'Orthopedics',exp:15,surgeries:215,success:210,rating:4.8,patients:1560,dob:'19 Sep 1979',gender:'Male',blood:'A+',phone:'+91 96543 21098',email:'anil.kumar@medicare.com',license:'MCI-2010-023456',hospital:'Care Hospital, Banjara Hills',edu:'MBBS – Gandhi Medical College | MS Orthopedics – AIIMS',joined:'Jun 2012',shift:'Morning (8AM–2PM)',awards:['Best Surgeon 2022','1000+ Surgeries Club'],surgTypes:['Knee Replacement','Hip Replacement','Spine Surgery','Arthroscopy']},
+  {name:'Dr. Sunita Reddy',spec:'Pediatrics',exp:8,surgeries:32,success:32,rating:4.9,patients:2100,dob:'28 Feb 1988',gender:'Female',blood:'AB+',phone:'+91 95432 10987',email:'sunita.reddy@medicare.com',license:'MCI-2018-078901',hospital:'Rainbow Childrens Hospital',edu:'MBBS – Nizams Institute | MD Pediatrics – CMC Vellore',joined:'Aug 2019',shift:'Morning (8AM–2PM)',awards:['Child Healthcare Excellence','Most Trusted Pediatrician 2024'],surgTypes:['Pediatric Surgery','Tonsillectomy','Hernia Repair']},
+  {name:'Dr. Mohammed Farhan',spec:'General Medicine',exp:11,surgeries:45,success:44,rating:4.6,patients:3200,dob:'14 Nov 1983',gender:'Male',blood:'O-',phone:'+91 94321 09876',email:'farhan.ali@medicare.com',license:'MCI-2013-056789',hospital:'Yashoda Hospitals, Somajiguda',edu:'MBBS – Deccan College | MD General Medicine',joined:'Feb 2016',shift:'Night (8PM–8AM)',awards:['COVID-19 Frontline Hero','Community Health Award 2023'],surgTypes:['Minor Procedures','Wound Management','Biopsy']},
+  {name:'Dr. Kavitha Rao',spec:'Dermatology',exp:7,surgeries:18,success:18,rating:4.8,patients:780,dob:'7 Aug 1991',gender:'Female',blood:'A-',phone:'+91 93210 98765',email:'kavitha.rao@medicare.com',license:'MCI-2019-034567',hospital:'Skin & Care Clinic, Jubilee Hills',edu:'MBBS – Kakatiya Medical College | MD Dermatology – KMC Manipal',joined:'Jan 2021',shift:'Afternoon (2PM–8PM)',awards:['Best Dermatologist Under 35','Innovation in Skincare 2024'],surgTypes:['Mole Removal','Skin Grafting','Laser Surgery','Biopsy']}
+];
+
+var patientsData = [
+  {id:'#P001',name:'John Doe',age:34,gender:'Male',blood:'O+',dob:'15 May 1991',phone:'+91 98765 00001',email:'john@example.com',address:'12, Green Park, Hyderabad',doctor:'Dr. Priya Sharma',dept:'Cardiology',status:'Active',admitted:'Jan 15, 2026',allergies:'None',visits:5,insurance:'Star Health – SH2024001',emergency:'Jane Doe, +91 99999 00002',conditions:['Hypertension','Mild Arrhythmia'],prescriptions:['Amlodipine 5mg','Aspirin 75mg']},
+  {id:'#P002',name:'Meena Reddy',age:45,gender:'Female',blood:'B+',dob:'3 Oct 1980',phone:'+91 98765 00002',email:'meena@example.com',address:'45, Banjara Hills, Hyderabad',doctor:'Dr. Ravi Mehta',dept:'Neurology',status:'Active',admitted:'Feb 10, 2026',allergies:'Penicillin',visits:8,insurance:'Bajaj Allianz – BA2023045',emergency:'Raj Reddy, +91 99999 00003',conditions:['Migraine (Chronic)','Anxiety Disorder'],prescriptions:['Topiramate 50mg','Amitriptyline 10mg','Vitamin B12']},
+  {id:'#P003',name:'Ravi Kumar',age:52,gender:'Male',blood:'A-',dob:'28 Feb 1974',phone:'+91 98765 00003',email:'ravi.k@example.com',address:'8, Jubilee Hills, Hyderabad',doctor:'Dr. Anil Kumar',dept:'Orthopedics',status:'Admitted',admitted:'Mar 1, 2026',allergies:'Sulfa drugs, Latex',visits:12,insurance:'New India Assurance – NIA2022098',emergency:'Sita Kumar, +91 99999 00004',conditions:['Osteoarthritis (Bilateral Knee)','Diabetes Type 2'],prescriptions:['Metformin 500mg','Calcium + Vit D','Diclofenac Gel']},
+  {id:'#P004',name:'Arjun Patel',age:38,gender:'Male',blood:'AB-',dob:'10 Jun 1987',phone:'+91 98765 00004',email:'arjun@example.com',address:'22, Madhapur, Hyderabad',doctor:'Dr. Priya Sharma',dept:'Cardiology',status:'Active',admitted:'Feb 20, 2026',allergies:'Aspirin',visits:3,insurance:'HDFC Ergo – HE2023112',emergency:'Priya Patel, +91 99999 00005',conditions:['Cardiac Arrhythmia'],prescriptions:['Metoprolol 25mg','Warfarin 5mg']}
+];
+
+var illnesses = [
+  {name:'🤧 Common Cold',pre:['Rest well and stay indoors','Drink warm fluids like soup and herbal tea','Use a humidifier to ease nasal congestion','Wash hands frequently to prevent spreading','Avoid cold drinks and ice cream'],meds:['Paracetamol 500mg','Cetirizine 10mg','Vitamin C 500mg','Nasal drops (Xylometazoline)']},
+  {name:'🤒 Fever',pre:['Monitor temperature every 2 hours','Stay well hydrated with water, ORS and juices','Take rest and avoid physical exertion','Wear light breathable clothing','Use a cool wet cloth on forehead for relief'],meds:['Paracetamol 500mg','Ibuprofen 400mg','ORS Sachets','Nimesulide (if prescribed)']},
+  {name:'😮 Cough',pre:['Drink warm honey-lemon water','Avoid dusty or polluted environments','Use steam inhalation twice daily','Do not smoke or stay near smoke','Keep throat moist with lozenges'],meds:['Dextromethorphan syrup','Ambroxol 30mg','Levocetrizine + Ambroxol combo','Tulsi-ginger tea (home remedy)']},
+  {name:'🤢 Nausea',pre:['Eat small light meals frequently','Avoid spicy oily or strong-smelling foods','Stay seated upright after eating','Take slow deep breaths to reduce nausea','Avoid reading in moving vehicles'],meds:['Ondansetron 4mg','Domperidone 10mg','ORS for rehydration','Metoclopramide (if severe)']},
+  {name:'🤕 Headache',pre:['Rest in a quiet dark room','Apply cold or warm compress on forehead','Stay hydrated as dehydration worsens headaches','Reduce screen time and eye strain','Practice relaxation and deep breathing'],meds:['Paracetamol 500mg','Ibuprofen 400mg','Aspirin 325mg','Sumatriptan (for migraines)']},
+  {name:'🤧 Sore Throat',pre:['Gargle with warm salt water 3 times daily','Drink warm fluids as honey tea is soothing','Avoid cold drinks and ice cream','Rest your voice as much as possible','Use throat lozenges to ease discomfort'],meds:['Amoxicillin 500mg (if bacterial)','Benzocaine lozenges','Ibuprofen 400mg','Strepsils / Betadine Gargle']},
+  {name:'🫃 Indigestion',pre:['Eat slowly and chew food thoroughly','Avoid spicy fatty or acidic foods','Do not lie down immediately after eating','Try warm ginger tea to soothe digestion','Drink warm water in the morning on empty stomach'],meds:['Antacid (Gelusil / Digene)','Omeprazole 20mg','Ranitidine 150mg','Metronidazole (if infection)']},
+  {name:'🦟 Dengue / Viral Fever',pre:['Use mosquito repellent and wear full-sleeve clothes','Rest completely and avoid physical activity','Drink plenty of fluids including coconut water','Monitor platelet count regularly','Seek immediate medical help if bleeding occurs'],meds:['Paracetamol 500mg (NO ibuprofen or aspirin)','Papaya leaf extract','ORS sachets','IV fluids (if hospitalized)']}
+];
+
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+function switchTab(btn, showId, hideId){
+  var tabs = btn.parentElement.querySelectorAll('.tab-btn');
+  for(var i=0;i<tabs.length;i++) tabs[i].classList.remove('active');
+  btn.classList.add('active');
+  document.getElementById(showId).style.display='block';
+  document.getElementById(hideId).style.display='none';
+}
+
+function loginPatient(){
+  var email = document.getElementById('pl-email').value.trim();
+  if(!email){ showToast('Please enter your email or phone','err'); return; }
+  closeModal('modal-patient');
+  var name = email.indexOf('@')>0 ? email.split('@')[0] : email;
+  document.getElementById('p-nav-name').textContent = 'Welcome, '+name;
+  document.getElementById('p-welcome').textContent = 'Welcome back, '+name+'!';
+  showPage('page-patient');
+  showToast('Logged in as Patient','ok');
+}
+
+function registerPatient(){
+  var fname = document.getElementById('pr-fname').value.trim();
+  var email = document.getElementById('pr-email').value.trim();
+  if(!fname||!email){ showToast('Please fill all required fields','err'); return; }
+  showConfirm('Create Account?','Register as '+fname+'?','reg-patient');
+}
+
+function loginDoctor(){
+  var email = document.getElementById('dl-email').value.trim();
+  if(!email){ showToast('Please enter your credentials','err'); return; }
+  closeModal('modal-doctor');
+  var name = email.indexOf('@')>0 ? email.split('@')[0] : email;
+  document.getElementById('d-nav-name').textContent = 'Dr. '+name;
+  document.getElementById('d-welcome').textContent = 'Good Morning, Dr. '+name+'!';
+  showPage('page-doctor');
+  showToast('Welcome, Doctor!','ok');
+}
+
+function registerDoctor(){
+  var name = document.getElementById('dr-name').value.trim();
+  var lic  = document.getElementById('dr-lic').value.trim();
+  if(!name||!lic){ showToast('Please fill all required fields','err'); return; }
+  showConfirm('Register as Doctor?',name+' will be submitted for approval.','reg-doctor');
+}
+
+function loginAdmin(){
+  var u = document.getElementById('al-user').value;
+  var p = document.getElementById('al-pass').value;
+  if(u!=='admin'||p!=='admin123'){ showToast('Invalid credentials','err'); return; }
+  closeModal('modal-admin');
+  showPage('page-admin');
+  renderDeptBars();
+  renderReportBars();
+  showToast('Admin access granted','ok');
+}
+
+function bookAppointment(){
+  var name = document.getElementById('appt-name').value.trim();
+  var dept = document.getElementById('appt-dept').value;
+  var date = document.getElementById('appt-date').value;
+  if(!name||!dept||!date){ showToast('Please fill all required fields','err'); return; }
+  showConfirm('Confirm Appointment?','Book at '+dept+' on '+date+'?','book-appt');
+}
+
+function cancelAppt(){ showConfirm('Cancel?','Are you sure you want to cancel this?','cancel-appt'); }
+
+function addDoctor(){
+  var name = document.getElementById('nd-name').value.trim();
+  var spec = document.getElementById('nd-spec').value;
+  if(!name||!spec){ showToast('Please fill all required fields','err'); return; }
+  showConfirm('Register Doctor?','Add '+name+' ('+spec+') to the system?','add-doctor');
+}
+
+function showConfirm(title, msg, action){
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-msg').textContent   = msg;
+  pendingAction = action;
+  openModal('modal-confirm');
+}
+
+function doConfirm(){
+  closeModal('modal-confirm');
+  var a = pendingAction;
+  pendingAction = '';
+
+  if(a==='book-appt'){
+    document.getElementById('appt-name').value='';
+    document.getElementById('appt-reason').value='';
+    showToast('Appointment booked successfully!','ok');
+  } else if(a==='cancel-appt'){
+    showToast('Appointment cancelled','err');
+  } else if(a==='reg-patient'){
+    var fname = document.getElementById('pr-fname').value;
+    closeModal('modal-patient');
+    document.getElementById('p-nav-name').textContent='Welcome, '+fname;
+    document.getElementById('p-welcome').textContent='Welcome, '+fname+'!';
+    showPage('page-patient');
+    showToast('Account created! Welcome to MedicarePro','ok');
+  } else if(a==='reg-doctor'){
+    var dname = document.getElementById('dr-name').value;
+    closeModal('modal-doctor');
+    document.getElementById('d-nav-name').textContent='Dr. '+dname;
+    document.getElementById('d-welcome').textContent='Good Morning, Dr. '+dname+'!';
+    showPage('page-doctor');
+    showToast('Doctor registered and pending approval','ok');
+  } else if(a==='add-doctor'){
+    var n   = document.getElementById('nd-name').value;
+    var s   = document.getElementById('nd-spec').value;
+    var exp = parseInt(document.getElementById('nd-exp').value)||0;
+    var su  = parseInt(document.getElementById('nd-surg').value)||0;
+    var ok  = parseInt(document.getElementById('nd-ok').value)||0;
+    doctorsData.push({name:n,spec:s,exp:exp,surgeries:su,success:ok,rating:5.0,patients:0,dob:'N/A',gender:'N/A',blood:'N/A',phone:'N/A',email:'N/A',license:'N/A',hospital:'N/A',edu:'N/A',joined:'N/A',shift:'N/A',awards:[],surgTypes:[]});
+    document.getElementById('nd-name').value='';
+    showToast('Dr. '+n+' added to the system','ok');
+  } else if(a==='save-profile'){
+    showToast('Profile saved successfully','ok');
+  } else if(a==='logout'){
+    showPage('page-home');
+    showToast('Logged out successfully','ok');
+  } else {
+    showToast('Action completed','ok');
+  }
+}
+
+function doLogout(){ showConfirm('Logout?','You will be returned to the home page.','logout'); }
+
+function showPage(pageId){
+  var pages = document.querySelectorAll('.page');
+  for(var i=0;i<pages.length;i++) pages[i].classList.remove('active');
+  document.getElementById(pageId).classList.add('active');
+}
+
+function gotoSection(role, sectionId, btn){
+  var mainId = role==='patient'?'patient-main':role==='doctor'?'doctor-main':'admin-main';
+  var sections = document.getElementById(mainId).querySelectorAll('.section');
+  for(var i=0;i<sections.length;i++) sections[i].classList.remove('active');
+  document.getElementById(sectionId).classList.add('active');
+  var sidebarId = role+'-sidebar';
+  var items = document.getElementById(sidebarId).querySelectorAll('.sidebar-item');
+  for(var i=0;i<items.length;i++) items[i].classList.remove('active');
+  if(btn) btn.classList.add('active');
+  closeSidebar();
+}
+
+function toggleSidebar(id){
+  document.getElementById(id).classList.toggle('open');
+  document.getElementById('sidebar-overlay').classList.toggle('open');
+}
+function closeSidebar(){
+  var sidebars = document.querySelectorAll('.sidebar');
+  for(var i=0;i<sidebars.length;i++) sidebars[i].classList.remove('open');
+  var ov = document.getElementById('sidebar-overlay');
+  if(ov) ov.classList.remove('open');
+}
+
+function showToast(msg, type){
+  var wrap = document.getElementById('toast-wrap');
+  var el   = document.createElement('div');
+  el.className = 'toast '+(type||'');
+  el.innerHTML = (type==='ok'?'✅':type==='err'?'❌':'ℹ️')+' '+msg;
+  wrap.appendChild(el);
+  setTimeout(function(){ el.remove(); }, 3100);
+}
+
+function renderIllnesses(){
+  var grid = document.getElementById('illness-grid');
+  var html = '';
+  for(var i=0;i<illnesses.length;i++){
+    var ill = illnesses[i];
+    var prec='';
+    for(var j=0;j<ill.pre.length;j++) prec+='<div class="precaution-item">'+ill.pre[j]+'</div>';
+    var meds='';
+    for(var k=0;k<ill.meds.length;k++) meds+='<span class="med-chip">'+ill.meds[k]+'</span>';
+    html+='<div class="illness-card">'+
+      '<div class="illness-header" onclick="toggleIllness(this)">'+
+        '<h4>'+ill.name+'</h4><span>&#9660;</span>'+
+      '</div>'+
+      '<div class="illness-body">'+prec+
+        '<div class="med-label">&#128138; Recommended Medicines</div>'+
+        '<div>'+meds+'</div>'+
+        '<p style="font-size:0.75rem;color:var(--gray);margin-top:12px;">&#9888;&#65039; Always consult a doctor before taking any medication.</p>'+
+      '</div>'+
+    '</div>';
+  }
+  grid.innerHTML = html;
+}
+
+function toggleIllness(header){
+  var body = header.nextElementSibling;
+  body.classList.toggle('open');
+  header.querySelector('span').innerHTML = body.classList.contains('open')?'&#9650;':'&#9660;';
+}
+
+function renderDoctorCards(){
+  var grid = document.getElementById('doctor-cards-grid');
+  var avatars = ['&#128105;&#8205;&#9877;&#65039;','&#128104;&#8205;&#9877;&#65039;','&#128104;&#8205;&#9877;&#65039;','&#128105;&#8205;&#9877;&#65039;','&#128104;&#8205;&#9877;&#65039;','&#128105;&#8205;&#9877;&#65039;'];
+  var html='';
+  for(var i=0;i<doctorsData.length;i++){
+    var d=doctorsData[i], idx=i;
+    html+='<div class="doctor-card">'+
+      '<div class="doctor-avatar" style="font-size:1.8rem;">'+avatars[idx]+'</div>'+
+      '<div class="doctor-name">'+d.name+'</div>'+
+      '<div class="doctor-spec">'+d.spec+'</div>'+
+      '<div class="doctor-stats">'+
+        '<span>&#128197; <strong>'+d.exp+'y</strong> exp</span>'+
+        '<span>&#127973; <strong>'+d.surgeries+'</strong> surgeries</span>'+
+        '<span>&#11088; <strong>'+d.rating+'</strong></span>'+
+        '<span>&#128101; <strong>'+d.patients+'</strong> patients</span>'+
+      '</div>'+
+      '<div><span class="badge bg">&#10003; '+d.success+'/'+d.surgeries+' Successful</span></div>'+
+      '<div style="display:flex;gap:8px;margin-top:0.8rem;">'+
+        '<button class="btn-sm btn-teal" onclick="openDoctorProfile('+idx+')">View Profile</button>'+
+        '<button class="btn-sm btn-light" onclick="showToast(\'Schedule updated\',\'ok\')">Schedule</button>'+
+      '</div>'+
+    '</div>';
+  }
+  grid.innerHTML=html;
+}
+
+function openDoctorProfile(idx){
+  var d = doctorsData[idx];
+  var sr = d.surgeries>0?Math.round((d.success/d.surgeries)*100):100;
+  var awards='';
+  for(var i=0;i<d.awards.length;i++) awards+='<span class="badge by" style="margin:3px;display:inline-block;">'+d.awards[i]+'</span>';
+  var st='';
+  for(var i=0;i<d.surgTypes.length;i++) st+='<span class="med-chip">'+d.surgTypes[i]+'</span>';
+
+  document.getElementById('doc-profile-body').innerHTML=
+    '<div style="display:flex;align-items:center;gap:1.2rem;margin-bottom:1.5rem;">'+
+      '<div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--teal-light),var(--teal));display:flex;align-items:center;justify-content:center;font-size:2.5rem;flex-shrink:0;">'+(d.gender==='Female'?'👩‍⚕️':'👨‍⚕️')+'</div>'+
+      '<div>'+
+        '<h2 style="font-family:\'Playfair Display\',serif;color:var(--teal-dark);font-size:1.4rem;">'+d.name+'</h2>'+
+        '<div style="color:var(--coral-dark);font-weight:600;font-size:0.9rem;">'+d.spec+'</div>'+
+        '<div style="margin-top:6px;"><span class="badge bg" style="margin-right:4px;">&#11088; '+d.rating+' Rating</span><span class="badge bb">Active</span></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="info-grid">'+
+      ibox('Date of Birth',d.dob)+ibox('Blood Group',d.blood)+
+      ibox('Phone',d.phone)+ibox('Email',d.email)+
+      ibox('Hospital',d.hospital)+ibox('License No.',d.license)+
+      ibox('Joined',d.joined)+ibox('Shift',d.shift)+
+    '</div>'+
+    '<div style="background:var(--bg);border-radius:12px;padding:1rem;margin-bottom:1rem;">'+
+      '<div style="font-size:0.8rem;font-weight:600;color:var(--teal-dark);margin-bottom:6px;">&#127891; Education</div>'+
+      '<div style="font-size:0.88rem;">'+d.edu+'</div>'+
+    '</div>'+
+    '<div style="background:var(--bg);border-radius:12px;padding:1rem;margin-bottom:1rem;">'+
+      '<div style="font-size:0.8rem;font-weight:600;color:var(--teal-dark);margin-bottom:8px;">&#128202; Performance Stats</div>'+
+      '<div class="mini-grid">'+
+        mstat(d.surgeries,'Surgeries')+mstat(d.success,'Successful')+mstat(d.patients,'Patients')+mstat(sr+'%','Success Rate')+
+      '</div>'+
+      '<div style="margin-top:10px;"><div style="font-size:0.78rem;color:var(--gray);margin-bottom:4px;">Success Rate</div>'+
+      '<div class="progress-bar"><div class="progress-fill" style="width:'+sr+'%"></div></div></div>'+
+    '</div>'+
+    (st?'<div style="background:var(--bg);border-radius:12px;padding:1rem;margin-bottom:1rem;"><div style="font-size:0.8rem;font-weight:600;color:var(--teal-dark);margin-bottom:8px;">&#128298; Surgery Specializations</div><div>'+st+'</div></div>':'')+
+    (awards?'<div style="background:var(--bg);border-radius:12px;padding:1rem;"><div style="font-size:0.8rem;font-weight:600;color:var(--teal-dark);margin-bottom:8px;">&#127942; Awards &amp; Recognition</div><div>'+awards+'</div></div>':'');
+
+  openModal('modal-doc-profile');
+}
+
+function openPatientDetail(idx){
+  var p=patientsData[idx];
+  if(!p){ showToast('Patient not found','err'); return; }
+  var sc=p.status==='Active'?'bg':p.status==='Admitted'?'by':'bgr';
+  var cond='';
+  for(var i=0;i<p.conditions.length;i++) cond+='<span class="badge br" style="margin:3px;display:inline-block;">'+p.conditions[i]+'</span>';
+  var rx='';
+  for(var i=0;i<p.prescriptions.length;i++) rx+='<span class="med-chip">'+p.prescriptions[i]+'</span>';
+
+  document.getElementById('pat-detail-body').innerHTML=
+    '<div style="display:flex;align-items:center;gap:1.2rem;margin-bottom:1.5rem;">'+
+      '<div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#94d2bd,#0a9396);display:flex;align-items:center;justify-content:center;font-size:2.5rem;flex-shrink:0;">'+(p.gender==='Female'?'👩':'👨')+'</div>'+
+      '<div>'+
+        '<h2 style="font-family:\'Playfair Display\',serif;color:var(--teal-dark);font-size:1.4rem;">'+p.name+'</h2>'+
+        '<div style="color:var(--gray);font-size:0.85rem;">'+p.id+' &nbsp;&#183;&nbsp; '+p.age+' yrs &nbsp;&#183;&nbsp; '+p.gender+' &nbsp;&#183;&nbsp; Blood: <strong>'+p.blood+'</strong></div>'+
+        '<div style="margin-top:6px;"><span class="badge '+sc+'">'+p.status+'</span></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="info-grid">'+
+      ibox('Date of Birth',p.dob)+ibox('Phone',p.phone)+
+      ibox('Email',p.email)+ibox('Address',p.address)+
+      ibox('Assigned Doctor',p.doctor)+ibox('Department',p.dept)+
+      ibox('Admitted On',p.admitted)+ibox('Total Visits',p.visits+' visits')+
+    '</div>'+
+    '<div style="background:#fff5f5;border-radius:12px;padding:1rem;margin-bottom:1rem;border:1px solid #fecaca;">'+
+      '<div style="font-size:0.8rem;font-weight:600;color:#991b1b;margin-bottom:6px;">&#9888;&#65039; Allergies</div>'+
+      '<div style="font-size:0.88rem;">'+p.allergies+'</div>'+
+    '</div>'+
+    '<div style="background:var(--bg);border-radius:12px;padding:1rem;margin-bottom:1rem;">'+
+      '<div style="font-size:0.8rem;font-weight:600;color:var(--teal-dark);margin-bottom:8px;">&#129307; Medical Conditions</div>'+
+      '<div>'+cond+'</div>'+
+    '</div>'+
+    '<div style="background:var(--bg);border-radius:12px;padding:1rem;margin-bottom:1rem;">'+
+      '<div style="font-size:0.8rem;font-weight:600;color:var(--teal-dark);margin-bottom:8px;">&#128138; Current Prescriptions</div>'+
+      '<div>'+rx+'</div>'+
+    '</div>'+
+    '<div class="info-grid">'+ibox('Insurance',p.insurance)+ibox('Emergency Contact',p.emergency)+'</div>';
+
+  openModal('modal-pat-detail');
+}
+
+function ibox(label,val){
+  return '<div class="info-box"><div class="lbl">'+label+'</div><div class="val">'+val+'</div></div>';
+}
+function mstat(val,label){
+  return '<div class="mini-stat"><div class="mv">'+val+'</div><div class="ml">'+label+'</div></div>';
+}
+
+function renderDeptBars(){
+  var depts=[{name:'Cardiology',pct:92},{name:'Neurology',pct:78},{name:'Orthopedics',pct:65},{name:'Pediatrics',pct:88},{name:'General',pct:95}];
+  var html='';
+  for(var i=0;i<depts.length;i++){
+    var d=depts[i];
+    html+='<div style="margin-bottom:12px;">'+
+      '<div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:4px;"><span>'+d.name+'</span><strong>'+d.pct+'%</strong></div>'+
+      '<div class="progress-bar"><div class="progress-fill" style="width:'+d.pct+'%;background:'+(d.pct>85?'var(--coral)':'var(--teal)')+'"></div></div>'+
+    '</div>';
+  }
+  document.getElementById('dept-bars').innerHTML=html;
+}
+
+function renderReportBars(){
+  var months=['Jan','Feb','Mar'],vals=[845,1020,1247],html='';
+  for(var i=0;i<months.length;i++){
+    html+='<div style="margin-bottom:14px;">'+
+      '<div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:4px;"><span>'+months[i]+' 2026</span><strong>'+vals[i]+'</strong></div>'+
+      '<div class="progress-bar" style="height:14px;"><div class="progress-fill" style="width:'+Math.round(vals[i]/13)+'%"></div></div>'+
+    '</div>';
+  }
+  document.getElementById('report-bars').innerHTML=html;
+}
+
+renderIllnesses();
+</script>
+</body>
+</html>
